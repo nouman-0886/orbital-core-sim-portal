@@ -1651,6 +1651,36 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    window.sim = new OrbitalSimulation();
+    const sim = new OrbitalSimulation();
+    window.sim = sim;
+
+    const qp = new URLSearchParams(window.location.search);
+    const mode = qp.get("mode");
+    const autostart = qp.get("autostart") === "1";
+    const theme = qp.get("theme");
+    const lab = qp.get("lab") === "1";
+    const ticks = parseInt(qp.get("ticks") || "0", 10);
+
+    if (theme && PALETTES[theme]) {
+      sim.paletteKey = theme;
+      const sel = document.getElementById("selectPalette");
+      if (sel) sel.value = theme;
+      sim._recolorRings();
+    }
+    if (mode && MODE_CONFIGS[mode]) {
+      sim.loadMode(mode, !autostart);
+    } else if (autostart) {
+      sim.start();
+    }
+    if (lab) {
+      document.getElementById("simLab").classList.add("open");
+    }
+    if (ticks > 0) {
+      sim.start();
+      for (let i = 0; i < ticks; i++) {
+        sim._update(1 / 60);
+        sim._render(i / 60);
+      }
+    }
   });
 })();
